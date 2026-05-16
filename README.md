@@ -232,6 +232,8 @@ things-mcp/
 
 By default, the server uses stdio transport for communication with MCP clients. For remote access scenarios, you can run the server with HTTP transport.
 
+> **Security warning:** The HTTP transport has **no authentication**. Anyone who can reach the bound address can read and modify your Things data. Keep `THINGS_MCP_HOST` set to `127.0.0.1` (loopback only) unless you place the server behind a reverse proxy that enforces authentication and TLS. **Do not bind to `0.0.0.0` on an untrusted network.**
+
 #### Configuration
 
 Set these environment variables to enable HTTP transport:
@@ -239,17 +241,17 @@ Set these environment variables to enable HTTP transport:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `THINGS_MCP_TRANSPORT` | `stdio` | Transport type: `stdio` or `http` |
-| `THINGS_MCP_HOST` | `127.0.0.1` | HTTP server bind address |
+| `THINGS_MCP_HOST` | `127.0.0.1` | HTTP server bind address. Leave as `127.0.0.1` to restrict access to this machine. |
 | `THINGS_MCP_PORT` | `8000` | HTTP server port |
 
 #### Example
 
 ```bash
-# Using uvx
-THINGS_MCP_TRANSPORT=http THINGS_MCP_HOST=0.0.0.0 THINGS_MCP_PORT=8000 uvx things-mcp
+# Using uvx (loopback only — safe default)
+THINGS_MCP_TRANSPORT=http THINGS_MCP_PORT=8000 uvx things-mcp
 
 # Or from source
-THINGS_MCP_TRANSPORT=http THINGS_MCP_HOST=0.0.0.0 THINGS_MCP_PORT=8000 uv run things-mcp
+THINGS_MCP_TRANSPORT=http THINGS_MCP_PORT=8000 uv run things-mcp
 ```
 
 See `.env.example` for a sample configuration file.

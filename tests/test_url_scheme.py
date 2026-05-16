@@ -11,30 +11,26 @@ class TestExecuteUrl:
     """Test the execute_url function."""
 
     @patch('subprocess.run')
-    def test_execute_url_success(self, mock_run):
-        """Test successful URL execution via osascript with open -g."""
+    def test_execute_url(self, mock_run):
+        """Test URL execution via open -g (no shell, no interpolation)."""
         mock_run.return_value = Mock(returncode=0)
 
         execute_url("things:///add?title=Test")
 
         mock_run.assert_called_once_with(
-            ['osascript', '-e', 'do shell script "open -g \\"things:///add?title=Test\\""'],
-            check=True, capture_output=True, text=True
+            ['open', '-g', 'things:///add?title=Test'], check=True
         )
 
     @patch('subprocess.run')
-    def test_execute_url_fallback(self, mock_run):
-        """Test fallback to open -g directly when osascript fails."""
-        # First call (osascript) fails, second call (open -g) succeeds
-        mock_run.side_effect = [
-            subprocess.CalledProcessError(1, 'osascript'),
-            Mock(returncode=0)
-        ]
+    def test_execute_url_does_not_invoke_shell(self, mock_run):
+        """Regression: argv must be a list — no shell=True, no string interpolation."""
+        mock_run.return_value = Mock(returncode=0)
 
-        execute_url("things:///add?title=Test")
+        execute_url('things:///add?title=evil%22%3B%20rm%20-rf%20%2F')
 
-        assert mock_run.call_count == 2
-        mock_run.assert_called_with(['open', '-g', 'things:///add?title=Test'], check=True)
+        args, kwargs = mock_run.call_args
+        assert isinstance(args[0], list)
+        assert kwargs.get('shell') in (None, False)
 
 
 class TestConstructUrl:
